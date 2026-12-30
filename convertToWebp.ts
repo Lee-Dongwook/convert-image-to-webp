@@ -67,7 +67,7 @@ export async function optimizeImages(files: string[], plugin: string) {
         });
       } else {
         throw new Error(
-          `Unknown plugin '${plugin}'. Supported values: 'sharp', 'webp'.`,
+          `Unknown plugin '${plugin}'. Supported values: 'sharp', 'webp'.`
         );
       }
     } catch (error) {
