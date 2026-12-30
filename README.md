@@ -15,9 +15,9 @@ npm install convert-image-to-webp
 ## 🚀 Features
 
 - Converts `.jpg`, `.png`, `.jpeg` files to WebP
-- Optimizes image quality for the web (WebP quality `75` by default)
+- Optimizes image quality for the web (WebP quality is fixed at `75`)
 - Folder-level and file-level conversion
-- Warns about oversized images (width > 5000px)
+- Warns about oversized images in Sharp folder mode (width > 5000px)
 - Minimal, promise-based API
 
 ## 🛠️ Usage
@@ -59,42 +59,63 @@ async function main() {
 main();
 ```
 
+### Process one file with Sharp
+
+Use a working copy: `"sharp"` writes back to the source directory and can
+overwrite the input. It does not create a WebP copy or resize the image.
+
+```ts
+import { optimizeImages } from "convert-image-to-webp";
+
+async function main() {
+  const [results] = await optimizeImages(["./working/photo.jpg"], "sharp");
+  if (results?.length) {
+    console.log("Processed:", results[0]?.destinationPath);
+  }
+}
+
+main().catch(console.error);
+```
+
 ## 📂 API Reference
 
 ### `optimizeFolder(folderPath: string, plugin: string): Promise<void>`
 
-Recursively finds and converts all supported images in a folder.
+Recursively finds supported images in a folder and processes them with the selected plugin.
 
-| Parameter    | Type     | Description                                            |
-| ------------ | -------- | ------------------------------------------------------ |
-| `folderPath` | `string` | Path to the folder containing images.                  |
-| `plugin`     | `string` | `"webp"` to convert to WebP, or `"sharp"` to optimize. |
+| Parameter    | Type     | Description                                         |
+| ------------ | -------- | --------------------------------------------------- |
+| `folderPath` | `string` | Path to the folder containing images.               |
+| `plugin`     | `string` | `"webp"` to convert to WebP, or `"sharp"` in place. |
 
 Throws if `folderPath` does not exist.
 
-### `optimizeImages(files: string[], plugin: string): Promise<void>`
+### `optimizeImages(files: string[], plugin: string)`
 
-Converts a specific list of image files.
+Processes a specific list of image files. The return type is
+`Promise<(import("imagemin").Result[] | undefined)[]>`: each position corresponds
+to one input path. Unsupported extensions and caught processing errors produce
+`undefined` for that path.
 
-| Parameter | Type       | Description                                            |
-| --------- | ---------- | ------------------------------------------------------ |
-| `files`   | `string[]` | Array of file paths to convert.                        |
-| `plugin`  | `string`   | `"webp"` to convert to WebP, or `"sharp"` to optimize. |
+| Parameter | Type       | Description                                         |
+| --------- | ---------- | --------------------------------------------------- |
+| `files`   | `string[]` | Array of file paths to convert.                     |
+| `plugin`  | `string`   | `"webp"` to convert to WebP, or `"sharp"` in place. |
 
 ## ⚙️ Configuration
 
-Current defaults (not yet configurable):
+Both functions require the plugin as their second argument. There is no
+options object or quality argument.
 
-| Setting           | Value                                                     |
-| ----------------- | --------------------------------------------------------- |
-| Supported formats | `.jpg`, `.png`, `.jpeg`                                   |
-| WebP quality      | `75`                                                      |
-| Max width         | Images wider than `5000px` trigger a warning (no resize). |
+| Plugin    | Output                                 | Options                     |
+| --------- | -------------------------------------- | --------------------------- |
+| `"webp"`  | A `webp/` subfolder next to each input | Fixed quality of 75         |
+| `"sharp"` | Same directory as the input            | Width check only; no resize |
 
 ## ⚠️ Notes
 
 - Unsupported file formats are skipped with a console message.
-- Warnings are printed for images exceeding the maximum width; they are **not** resized.
+- `optimizeFolder(path, "sharp")` warns after processing images wider than 5000px. Calling `optimizeImages` directly does not print that folder summary.
 
 ## 👨‍💻 Development
 
