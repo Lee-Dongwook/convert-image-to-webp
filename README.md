@@ -15,7 +15,7 @@ npm install convert-image-to-webp
 ## 🚀 Features
 
 - Converts `.jpg`, `.png`, `.jpeg` files to WebP
-- Optimizes image quality for the web (WebP quality is fixed at `75`)
+- Configurable WebP quality (defaults to `75`)
 - Folder-level and file-level conversion
 - Warns about oversized images in Sharp folder mode (width > 5000px)
 - Minimal, promise-based API
@@ -31,7 +31,7 @@ import { optimizeFolder } from "convert-image-to-webp";
 
 async function main() {
   try {
-    await optimizeFolder("./images", "webp");
+    await optimizeFolder("./images", "webp", { quality: 90 });
     console.log("Images converted to WebP successfully!");
   } catch (error) {
     console.error("An error occurred:", error);
@@ -79,37 +79,41 @@ main().catch(console.error);
 
 ## 📂 API Reference
 
-### `optimizeFolder(folderPath: string, plugin: string): Promise<void>`
+### `optimizeFolder(folderPath: string, plugin: string, options?: OptimizeOptions): Promise<void>`
 
 Recursively finds supported images in a folder and processes them with the selected plugin.
 
-| Parameter    | Type     | Description                                         |
-| ------------ | -------- | --------------------------------------------------- |
-| `folderPath` | `string` | Path to the folder containing images.               |
-| `plugin`     | `string` | `"webp"` to convert to WebP, or `"sharp"` in place. |
+| Parameter         | Type     | Description                                         |
+| ----------------- | -------- | --------------------------------------------------- |
+| `folderPath`      | `string` | Path to the folder containing images.               |
+| `plugin`          | `string` | `"webp"` to convert to WebP, or `"sharp"` in place. |
+| `options.quality` | `number` | Optional WebP quality (default `75`).               |
 
 Throws if `folderPath` does not exist.
 
-### `optimizeImages(files: string[], plugin: string)`
+### `optimizeImages(files: string[], plugin: string, options?: OptimizeOptions)`
 
 Processes a specific list of image files. The return type is
 `Promise<(import("imagemin").Result[] | undefined)[]>`: each position corresponds
 to one input path. Unsupported extensions and caught processing errors produce
 `undefined` for that path.
 
-| Parameter | Type       | Description                                         |
-| --------- | ---------- | --------------------------------------------------- |
-| `files`   | `string[]` | Array of file paths to convert.                     |
-| `plugin`  | `string`   | `"webp"` to convert to WebP, or `"sharp"` in place. |
+| Parameter         | Type       | Description                                         |
+| ----------------- | ---------- | --------------------------------------------------- |
+| `files`           | `string[]` | Array of file paths to convert.                     |
+| `plugin`          | `string`   | `"webp"` to convert to WebP, or `"sharp"` in place. |
+| `options.quality` | `number`   | Optional WebP quality (default `75`).               |
 
 ## ⚙️ Configuration
 
-Both functions require the plugin as their second argument. There is no
-options object or quality argument.
+Both functions accept an optional third argument, `{ quality?: number }`.
+Higher values preserve more detail and usually produce larger files.
+For WebP, use a finite number greater than `0` and at most `100`. Invalid
+values throw a `RangeError`. The Sharp plugin ignores this option.
 
 | Plugin    | Output                                 | Options                     |
 | --------- | -------------------------------------- | --------------------------- |
-| `"webp"`  | A `webp/` subfolder next to each input | Fixed quality of 75         |
+| `"webp"`  | A `webp/` subfolder next to each input | Defaults to quality `75`    |
 | `"sharp"` | Same directory as the input            | Width check only; no resize |
 
 ## ⚠️ Notes
